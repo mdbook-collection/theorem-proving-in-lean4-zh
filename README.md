@@ -16,7 +16,5 @@
 ## 本地预览与构建
 
 ```bash
-mdbook serve
-# 或
-mdbook build
+mdbook serve --dest-dir "$(mktemp -d)"
 ```

@@ -1,0 +1,77 @@
+# 简单类型论 {#simple-type-theory}
+
+“类型论”得名于其中每个表达式都有一个关联的 *类型*。 例如，在一个给定的语境中，`x + 0` 可能表示一个自然数，`f` 可能表示一个定义在自然数上的函数。 对于那些喜欢精确定义的人来说，Lean 中的自然数是任意精度的无符号整数。
+
+这里的一些例子展示了如何声明对象以及检查其类型。
+
+```lean
+/- 定义一些常数 -/
+
+def m : Nat := 1       -- m 是自然数
+def n : Nat := 0
+def b1 : Bool := true  -- b1 是布尔型
+def b2 : Bool := false
+
+/- 检查类型 -/
+
+#check m            -- m : Nat
+#check n
+#check n + 0        -- n + 0 : Nat
+#check m * (n + 0)  -- m * (n + 0) : Nat
+#check b1           -- b1 : Bool
+-- "&&" 是布尔与
+#check b1 && b2     -- b1 && b2 : Bool
+-- 布尔或
+#check b1 || b2     -- b1 || b2 : Bool
+-- 布尔 "真"
+#check true         -- Bool.true : Bool
+/- 求值（Evaluate） -/
+#eval 5 * 4         -- 20
+#eval m + 2         -- 3
+#eval b1 && b2      -- false
+```
+
+位于 `/-` 和 `-/` 之间的文本组成了一个注释块，会被 Lean 忽略。 类似地，两条横线 `--` 表示该行的其余部分包含也会被忽略的注释。 注释块可以嵌套，这样就可以“注释掉”一整块代码，这和许多编程语言都是一样的。
+
+`def` 关键字声明工作环境中的新常量符号。在上面的例子中，`def m : Nat := 1` 定义了一个 `Nat` 类型的新常量 `m`，其值为 `1`。 `#check` 命令要求 Lean 报告它们的类型；在 Lean 中，用于向系统询问信息的辅助命令通常都以井号 (#) 开头。 `#eval` 命令让 Lean 计算给出的表达式。 你应该试试自己声明一些常量和检查一些表达式的类型。以这种方式声明新对象是试验系统的好方法。
+
+简单类型论的强大之处在于，你可以从其他类型中构建新的类型。例如，如果 `a` 和 `b` 是类型，`a -> b` 表示从 `a` 到 `b` 的函数类型，`a × b` 表示由 `a` 元素与 `b` 元素配对构成的类型，也称为 *笛卡尔积*。注意 `×` 是一个 Unicode 符号。合理使用 Unicode 提高了易读性，所有现代编辑器都支持它。在 Lean 标准库中，你经常看到希腊字母表示类型，Unicode 符号 `→` 是 `->` 的更紧凑版本。
+
+```lean
+#check Nat → Nat      -- 用“\to” or "\r"来打出这个箭头
+#check Nat -> Nat     -- 也可以用 ASCII 符号
+
+#check Nat × Nat      -- 用"\times"打出乘号
+#check Prod Nat Nat   -- 换成 ASCII 符号
+
+#check Nat → Nat → Nat
+#check Nat → (Nat → Nat)  -- 结果和上一个一样
+
+#check Nat × Nat → Nat
+#check (Nat → Nat) → Nat -- 一个“泛函”
+```
+
+```lean
+#check Nat.succ     -- Nat.succ (n : Nat) : Nat
+#check (0, 1)       -- (0, 1) : Nat × Nat
+#check Nat.add      -- Nat.add : Nat → Nat → Nat
+
+#check Nat.succ 2   -- Nat.succ 2 : Nat
+#check Nat.add 3    -- Nat.add 3 : Nat → Nat
+#check Nat.add 5 2  -- Nat.add 5 2 : Nat
+#check (5, 9).1     -- (5, 9).fst : Nat
+#check (5, 9).2     -- (5, 9).snd : Nat
+
+#eval Nat.succ 2   -- 3
+#eval Nat.add 5 2  -- 7
+#eval (5, 9).1     -- 5
+#eval (5, 9).2     -- 9
+```
+
+同样，你应该自己尝试一些例子。
+
+让我们看一些基本语法。你可以通过输入 `\to` 或者 `\r` 或者 `\->` 来输入 Unicode 箭头 `→`。 你也可以使用 ASCII 替代符号 `->`，所以表达式 `Nat -> Nat` 和 `Nat → Nat` 意思是一样的。这两个表达式都表示以一个自然数作为输入并返回一个自然数作为输出的函数类型。 Unicode 符号 `×` 是笛卡尔积，用 `\times` 输入。通常使用小写的希腊字母 如 `α`，`β`，和 `γ` 来表示类型变量。你可以 用 `\a`，`\b`，和 `\g` 来输入它们。
+
+这里还有一些需要注意的事情。第一，函数 `f` 应用到值 `x` 上写为 `f x`（例如，`Nat.succ 2`）。 第二，当写类型表达式时，箭头是 *右结合* 的；例如， `Nat.add` 的类型是 `Nat → Nat → Nat`，等价于 `Nat → (Nat → Nat)`。因此你可以 把 `Nat.add` 看作一个函数，它接受一个自然数并返回 另一个函数，该函数接受一个自然数并返回一个自然数。 在类型论中，这通常比把 `Nat.add` 写成接受一对自然数作为 输入并返回一个自然数作为输出的函数更方便。例如，它允许 你“部分应用”函数 `Nat.add`。上面的例子显示 `Nat.add 3` 具有类型 `Nat → Nat`，即 `Nat.add 3` 返回一个 “等待”第二个参数 `n` 的函数，然后 等价于写 `Nat.add 3 n`。
+
+你已经看到，如果你有 `m : Nat` 和 `n : Nat`，那么 `(m, n)` 表示 `m` 和 `n` 的有序对，其类型为 `Nat × Nat`。这为你提供了一种创建自然数对的方法。 反过来，如果你有 `p : Nat × Nat`，那么你可以写 `p.1 : Nat` 和 `p.2 : Nat`。这为你提供了一种提取 其两个分量的方法。

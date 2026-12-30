@@ -1,3 +1,0 @@
-## 结构化转换策略 {#structuring-conversion-tactics}
-
-大括号和 `.` 也可以在 `conv` 模式下用于结构化策略：

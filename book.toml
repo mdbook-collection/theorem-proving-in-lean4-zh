@@ -1,0 +1,8 @@
+[book]
+title = "Lean 4 定理证明"
+authors = ["Jeremy Avigad", "Leonardo de Moura", "Soonho Kong", "Sebastian Ullrich"]
+language = "zh-CN"
+src = "src"
+
+[output.html]
+mathjax-support = true
